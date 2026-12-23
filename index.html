@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Next Gen Dev BD – AI Girl Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg-deep: #04091e;
+      --bg-mid: #08153d;
+      --neon: #1e90ff;
+      --neon-bright: #38bdf8;
+      --gold: #facc15;
+      --glass: rgba(10, 22, 60, 0.72);
+      --border: rgba(56, 189, 248, 0.45);
+    }
+    html, body {
+      width: 100%; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background: radial-gradient(circle at 50% 30%, #0d2461 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: #fff; overflow: hidden;
+    }
+    .app {
+      position: relative; width: 100%; max-width: 480px; height: 100%;
+      margin: 0 auto; display: flex; flex-direction: column; overflow: hidden;
+      background: radial-gradient(circle at 50% 28%, rgba(30,144,255,0.22), transparent 60%);
+    }
+
+    /* Header */
+    .header {
+      position: relative; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; gap: 8px;
+      background: linear-gradient(180deg, rgba(4,9,30,0.92), rgba(4,9,30,0.2));
+      backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 2px solid var(--neon-bright);
+      box-shadow: 0 0 12px rgba(56,189,248,0.65);
+      overflow: hidden; background: #0b1b4a; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .verified {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 15px; height: 15px; border-radius: 50%; background: #2563eb;
+      font-size: 10px; flex-shrink: 0;
+    }
+    .brand-sub { font-size: 11px; color: #bae6fd; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .status-pill {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--glass); border: 1px solid rgba(34,197,94,0.45);
+      font-size: 11px; font-weight: 600;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #22c55e;
+      box-shadow: 0 0 8px #22c55e; animation: pulse 1.8s infinite;
+    }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+      background: rgba(30,64,175,0.45); color: #e0f2fe;
+      font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+    /* 6-Slot Avatar Bar (Clean Selector Only) */
+    .avatar-bar {
+      position: relative; z-index: 18;
+      display: flex; gap: 8px; padding: 6px 12px 8px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .avatar-bar::-webkit-scrollbar { display: none; }
+    .slot {
+      position: relative; flex-shrink: 0; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; cursor: pointer;
+    }
+    .slot-ring {
+      width: 48px; height: 48px; border-radius: 50%;
+      padding: 2px; border: 2px solid rgba(148,163,184,0.35);
+      background: #071336; overflow: hidden; transition: 0.2s;
+    }
+    .slot.active .slot-ring {
+      border-color: var(--neon-bright);
+      box-shadow: 0 0 14px rgba(56,189,248,0.8);
+      transform: scale(1.06);
+    }
+    .slot-ring img, .slot-ring svg { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .slot-name { font-size: 10px; color: #cbd5e1; font-weight: 500; }
+    .slot.active .slot-name { color: var(--neon-bright); font-weight: 700; }
+
+    /* Main Stage */
+    .stage {
+      position: relative; flex: 1; display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .avatar-stage {
+      position: relative; width: 100%; height: 100%;
+      display: flex; align-items: flex-end; justify-content: center;
+      animation: breathe 4.2s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%,100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.012); }
+    }
+    .hero-photo {
+      width: 100%; height: 100%; object-fit: cover; object-position: top center;
+      filter: contrast(1.04) saturate(1.08);
+    }
+    .hero-svg { width: 88%; max-width: 340px; height: auto; margin-bottom: 18px; }
+
+    .eyelid { transform-origin: center; animation: blink 4.8s infinite; }
+    @keyframes blink {
+      0%, 92%, 96%, 100% { transform: scaleY(0); }
+      94% { transform: scaleY(1); }
+    }
+    .mouth-talking { animation: talk 0.22s infinite alternate; transform-origin: center; }
+    @keyframes talk {
+      0% { transform: scaleY(0.45); }
+      100% { transform: scaleY(1.45); }
+    }
+
+    /* Greeting Badge */
+    .hello-tag {
+      position: absolute; top: 18px; right: 14px; z-index: 10;
+      text-align: right; pointer-events: none;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.75);
+    }
+    .hello-tag .big { font-size: 20px; font-weight: 800; color: #fff; font-style: italic; }
+    .hello-tag .small { font-size: 11px; color: #bae6fd; }
+
+    /* Speech Bubble */
+    .bubble {
+      position: absolute; right: 12px; bottom: 96px; z-index: 15;
+      max-width: 78%; background: rgba(255,255,255,0.96); color: #0f172a;
+      padding: 10px 13px; border-radius: 16px 16px 4px 16px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      font-size: 13px; line-height: 1.45; cursor: pointer;
+    }
+    .bubble.error { background: #fef2f2; color: #991b1b; border: 1px solid #f87171; }
+    .bubble-meta {
+      margin-top: 4px; font-size: 10px; color: #64748b;
+      display: flex; justify-content: flex-end; gap: 4px;
+    }
+
+    /* Mic Pill */
+    .mic-wrap {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 16; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .mic-pill {
+      display: flex; align-items: center; gap: 12px;
+      padding: 6px 16px; border-radius: 999px;
+      background: rgba(5,14,42,0.78); border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .wave { display: flex; align-items: center; gap: 3px; height: 22px; }
+    .wave span {
+      width: 3px; height: 6px; border-radius: 3px; background: var(--neon-bright);
+      transition: height 0.15s;
+    }
+    .wave.active span { animation: waveAnim 0.55s infinite alternate; }
+    .wave.active span:nth-child(2) { animation-delay: 0.12s; }
+    .wave.active span:nth-child(3) { animation-delay: 0.24s; }
+    .wave.active span:nth-child(4) { animation-delay: 0.36s; }
+    @keyframes waveAnim { from { height: 6px; } to { height: 22px; } }
+    .mic-btn {
+      width: 52px; height: 52px; border-radius: 50%; border: 2px solid #fff;
+      background: radial-gradient(circle, #38bdf8, #1d4ed8);
+      color: #fff; font-size: 22px; cursor: pointer;
+      box-shadow: 0 0 18px rgba(56,189,248,0.85);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mic-btn.listening {
+      background: radial-gradient(circle, #f43f5e, #be123c);
+      box-shadow: 0 0 22px rgba(244,63,94,0.9);
+    }
+    .mic-label { font-size: 11px; color: #e0f2fe; text-shadow: 0 1px 6px #000; }
+
+    /* Bottom Input */
+    .composer {
+      position: relative; z-index: 20;
+      padding: 8px 10px 12px;
+      background: linear-gradient(0deg, rgba(4,9,30,0.98), rgba(4,9,30,0.75));
+    }
+    .input-box {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.96); border-radius: 999px;
+      padding: 5px 6px 5px 14px;
+      box-shadow: 0 0 16px rgba(30,144,255,0.55);
+      border: 2px solid var(--neon-bright);
+    }
+    .input-box input {
+      flex: 1; border: none; outline: none; background: transparent;
+      font-size: 14px; color: #0f172a;
+    }
+    .send-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Drawers / Modals */
+    .drawer {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(2,6,23,0.88); backdrop-filter: blur(8px);
+      display: none; flex-direction: column;
+    }
+    .drawer.open { display: flex; }
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid rgba(56,189,248,0.25);
+    }
+    .drawer-body {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg {
+      max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.45;
+    }
+    .msg.user { align-self: flex-end; background: #2563eb; color: #fff; }
+    .msg.model { align-self: flex-start; background: #1e293b; color: #f1f5f9; }
+    .btn {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(56,189,248,0.35);
+      background: rgba(15,23,42,0.85); color: #fff; cursor: pointer; font-size: 12px;
+    }
+    .btn.primary { background: #2563eb; border-color: #38bdf8; font-weight: 600; }
+    .card {
+      background: rgba(15,23,42,0.85); border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .card label { font-size: 12px; color: #bae6fd; font-weight: 600; }
+    .card input, .card select {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid rgba(56,189,248,0.35); background: #071336; color: #fff; font-size: 13px;
+    }
+    .photo-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,0.16);
+    }
+    .photo-row:last-child { border-bottom: none; }
+    .photo-row-left { display: flex; align-items: center; gap: 10px; }
+    .photo-thumb {
+      width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+      border: 1px solid var(--neon-bright); background: #071336;
+    }
+    .photo-thumb img, .photo-thumb svg { width: 100%; height: 100%; object-fit: cover; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-avatar" id="headerAvatar"></div>
+      <div class="brand-text">
+        <div class="brand-title">Next Gen Dev BD <span class="verified">✓</span></div>
+        <div class="brand-sub" id="activeSub">Naila • AI Assistant ✨</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="status-pill"><span class="dot"></span>Online</div>
+      <button class="icon-btn" id="openSettingsBtn" title="Settings">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 6-Slot Avatar Selector -->
+  <div class="avatar-bar" id="avatarBar"></div>
+  <input type="file" id="galleryInput" accept="image/*" hidden />
+
+  <!-- Main Stage -->
+  <main class="stage">
+    <div class="hello-tag">
+      <div class="big">Hello! ♥</div>
+      <div class="small" id="helloName">I'm Naila, your AI Assistant</div>
+    </div>
+
+    <div class="avatar-stage" id="avatarStage"></div>
+
+    <div class="bubble" id="speechBubble" title="ট্যাপ করলে পুরো চ্যাট হিস্ট্রি খুলবে">
+      <div id="bubbleText">আসসালামু আলাইকুম! আমি আপনার Next Gen Dev BD AI Assistant। আপনি কী জানতে চান?</div>
+      <div class="bubble-meta"><span id="bubbleTime">এখন</span> ✓✓</div>
+    </div>
+
+    <div class="mic-wrap">
+      <div class="mic-pill">
+        <div class="wave" id="waveL"><span></span><span></span><span></span><span></span></div>
+        <button class="mic-btn" id="micBtn" aria-label="Voice">🎤</button>
+        <div class="wave" id="waveR"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="mic-label" id="micLabel">ট্যাপ করে কথা বলুন</div>
+    </div>
+  </main>
+
+  <!-- Input Bar -->
+  <footer class="composer">
+    <form class="input-box" id="chatForm">
+      <input type="text" id="msgInput" placeholder="বাংলা বা ইংরেজিতে লিখুন..." autocomplete="off" />
+      <button type="submit" class="send-btn" aria-label="Send">➤</button>
+    </form>
+  </footer>
+</div>
+
+<!-- Settings Drawer (API Key + Model + Photo Upload) -->
+<div class="drawer" id="settingsDrawer">
+  <div class="drawer-head">
+    <strong>Settings (API & Photos)</strong>
+    <button class="btn" id="closeSettingsBtn">বন্ধ করুন</button>
+  </div>
+  <div class="drawer-body">
+    <div class="card">
+      <label for="apiKeyInput">Gemini API Key (AIza... অথবা Auth Key)</label>
+      <input type="password" id="apiKeyInput" placeholder="API Key পেস্ট করুন..." />
+      <label for="proxyUrlInput">Proxy URL (ঐচ্ছিক - CORS/Key বাইপাস করতে)</label>
+      <input type="text" id="proxyUrlInput" placeholder="https://your-worker.workers.dev" />
+      <label for="modelSelect">Model</label>
+      <select id="modelSelect">
+        <option value="auto">Auto (ListModels + Flash)</option>
+        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+      </select>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn primary" id="saveSettingsBtn">সেভ করুন</button>
+        <button class="btn" id="testApiBtn">API Test</button>
+      </div>
+      <div id="apiStatusNote" style="font-size:11px; color:#cbd5e1;"></div>
+    </div>
+
+    <div class="card">
+      <label>গ্যালারি থেকে ছবি এড করুন (৬টি অ্যাভাটার)</label>
+      <div id="photoUploadRows"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Chat History Drawer -->
+<div class="drawer" id="historyDrawer">
+  <div class="drawer-head">
+    <strong>কথোপকথনের ইতিহাস (History)</strong>
+    <div style="display:flex; gap:8px;">
+      <button class="btn" id="clearChatBtn">নতুন চ্যাট</button>
+      <button class="btn" id="closeDrawerBtn">বন্ধ করুন</button>
+    </div>
+  </div>
+  <div class="drawer-body" id="historyList"></div>
+</div>
+
+<script>
+  const DEFAULT_KEY = "AQ.Ab8RN6IgOIg7JGiEEQt_B_spR68VrMCfT8o8zuCSWkngbEaRYw";
+  const DEFAULT_PROXY_URL = ""; // ঐচ্ছিক: আপনার ব্যাকএন্ড/ক্লাউডফ্লেয়ার ওয়ার্কার প্রক্সি URL
+  const AVATARS = [
+    { id: "naila",  name: "নাইলা",  en: "Naila",  color: "#38bdf8", pitch: 1.18, rate: 0.96, greet: "আসসালামু আলাইকুম! আমি নাইলা। আজ আপনাকে কীভাবে সাহায্য করতে পারি?", persona: "মিষ্টি, ভদ্র ও বন্ধুত্বপূর্ণ ব্যক্তিগত সহকারী।" },
+    { id: "sara",   name: "সারা",   en: "Sara",   color: "#a78bfa", pitch: 1.08, rate: 1.00, greet: "হ্যালো! আমি সারা। যেকোনো প্রশ্ন করুন, আমি স্পষ্ট উত্তর দেব।", persona: "স্মার্ট, প্রফেশনাল ও তথ্যভিত্তিক সহকারী।" },
+    { id: "arisha", name: "আরিশা", en: "Arisha", color: "#34d399", pitch: 1.24, rate: 1.02, greet: "হাই! আমি আরিশা। বলুন, আজ কী নিয়ে গল্প বা কাজ করবো?", persona: "হাসিখুশি, প্রাণবন্ত ও সাহায্যকারী বন্ধু।" },
+    { id: "tanha",  name: "তানহা",  en: "Tanha",  color: "#f472b6", pitch: 1.14, rate: 0.92, greet: "আসসালামু আলাইকুম, আমি তানহা। শান্তভাবে বলুন আপনার কী প্রয়োজন।", persona: "শান্ত, মার্জিত ও যত্নশীল সহকারী।" },
+    { id: "zara",   name: "জারা",   en: "Zara",   color: "#facc15", pitch: 1.12, rate: 1.04, greet: "হ্যালো! আমি জারা। কোডিং, আইডিয়া বা সাধারণ জ্ঞান—যেকোনো কিছু জিজ্ঞেস করুন!", persona: "মডার্ন, স্টাইলিশ ও বুদ্ধিমান সহকারী।" },
+    { id: "maya",   name: "মায়া",   en: "Maya",   color: "#fb7185", pitch: 1.20, rate: 0.94, greet: "হ্যালো, আমি মায়া। আমি আপনার কথা শুনতে প্রস্তুত।", persona: "কেয়ারিং, নম্র ও সহমর্মী সহকারী।" }
+  ];
+
+  let activeId = localStorage.getItem("ngd_active_avatar") || "naila";
+  let uploadTargetId = null;
+  let chatHistory = JSON.parse(localStorage.getItem("ngd_chat_history") || "[]");
+  let isTalking = false;
+  let discoveredModels = [];
+
+  const $ = (id) => document.getElementById(id);
+  const getApiKey = () => (localStorage.getItem("ngd_api_key") || DEFAULT_KEY).trim();
+  const getModelMode = () => localStorage.getItem("ngd_model_mode") || "auto";
+  const getProxyUrl = () => (localStorage.getItem("ngd_proxy_url") || DEFAULT_PROXY_URL).trim();
+  const getActive = () => AVATARS.find(a => a.id === activeId) || AVATARS[0];
+  const getPhoto = (id) => localStorage.getItem("ngd_photo_" + id) || "";
+
+  function makeSvgFace(avatar, talking = false) {
+    return `
+      <svg class="hero-svg" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="glow_${avatar.id}" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="${avatar.color}" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="${avatar.color}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="110" cy="115" r="95" fill="url(#glow_${avatar.id})"/>
+        <path d="M55 245 Q110 185 165 245 Z" fill="#1e3a8a" stroke="${avatar.color}" stroke-width="2"/>
+        <ellipse cx="110" cy="115" rx="64" ry="76" fill="#0f172a"/>
+        <ellipse cx="110" cy="122" rx="48" ry="56" fill="#fde6d2"/>
+        <path d="M62 110 Q75 62 110 62 Q145 62 158 110 Q140 82 110 82 Q80 82 62 110 Z" fill="#0f172a"/>
+        <circle cx="91" cy="118" r="6" fill="#1e293b"/>
+        <circle cx="129" cy="118" r="6" fill="#1e293b"/>
+        <circle cx="93" cy="116" r="2" fill="#fff"/>
+        <circle cx="131" cy="116" r="2" fill="#fff"/>
+        <rect class="eyelid" x="83" y="111" width="16" height="14" rx="5" fill="#fde6d2"/>
+        <rect class="eyelid" x="121" y="111" width="16" height="14" rx="5" fill="#fde6d2"/>
+        <ellipse cx="110" cy="146" rx="${talking ? 11 : 10}" ry="${talking ? 6 : 3.5}" fill="#e11d48" class="${talking ? 'mouth-talking' : ''}"/>
+      </svg>`;
+  }
+
+  function renderAvatarBar() {
+    const bar = $("avatarBar");
+    bar.innerHTML = "";
+    AVATARS.forEach(a => {
+      const photo = getPhoto(a.id);
+      const div = document.createElement("div");
+      div.className = "slot" + (a.id === activeId ? " active" : "");
+      div.innerHTML = `
+        <div class="slot-ring">${photo ? `<img src="${photo}" alt="${a.name}">` : makeSvgFace(a, false)}</div>
+        <span class="slot-name">${a.name}</span>
+      `;
+      div.onclick = () => {
+        activeId = a.id;
+        localStorage.setItem("ngd_active_avatar", activeId);
+        renderAll();
+        showBubble(a.greet, false);
+        speak(a.greet);
+      };
+      bar.appendChild(div);
+    });
+  }
+
+  function renderStage() {
+    const a = getActive();
+    const photo = getPhoto(a.id);
+    $("activeSub").textContent = `${a.en} • AI Assistant ✨`;
+    $("helloName").textContent = `I'm ${a.en}, your AI Assistant`;
+    $("headerAvatar").innerHTML = photo ? `<img src="${photo}" alt="${a.name}">` : makeSvgFace(a, false);
+    $("avatarStage").innerHTML = photo
+      ? `<img class="hero-photo" src="${photo}" alt="${a.name}">`
+      : makeSvgFace(a, isTalking);
+  }
+
+  function renderPhotoSettingsRows() {
+    const wrap = $("photoUploadRows");
+    wrap.innerHTML = "";
+    AVATARS.forEach(a => {
+      const photo = getPhoto(a.id);
+      const row = document.createElement("div");
+      row.className = "photo-row";
+      row.innerHTML = `
+        <div class="photo-row-left">
+          <div class="photo-thumb">${photo ? `<img src="${photo}" alt="${a.name}">` : makeSvgFace(a, false)}</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;">${a.name} (${a.en})</div>
+            <div style="font-size:11px;color:#94a3b8;">${photo ? "ছবি সেভ আছে" : "ডিফল্ট ফেস"}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" data-upload="${a.id}">ছবি এড</button>
+          ${photo ? `<button class="btn" data-clear="${a.id}">মুছুন</button>` : ""}
+        </div>
+      `;
+      row.querySelector("[data-upload]").onclick = () => {
+        uploadTargetId = a.id;
+        $("galleryInput").click();
+      };
+      const clr = row.querySelector("[data-clear]");
+      if (clr) {
+        clr.onclick = () => {
+          localStorage.removeItem("ngd_photo_" + a.id);
+          renderAll();
+          renderPhotoSettingsRows();
+        };
+      }
+      wrap.appendChild(row);
+    });
+  }
+
+  function renderAll() {
+    renderAvatarBar();
+    renderStage();
+  }
+
+  $("galleryInput").onchange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !uploadTargetId) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const max = 640;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        try {
+          localStorage.setItem("ngd_photo_" + uploadTargetId, canvas.toDataURL("image/jpeg", 0.82));
+        } catch {
+          alert("ফোন স্টোরেজ পূর্ণ! অন্য ছোট ছবি ব্যবহার করুন।");
+        }
+        activeId = uploadTargetId;
+        localStorage.setItem("ngd_active_avatar", activeId);
+        renderAll();
+        renderPhotoSettingsRows();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  // Settings Drawer
+  $("openSettingsBtn").onclick = () => {
+    $("apiKeyInput").value = getApiKey();
+    $("modelSelect").value = getModelMode();
+    $("proxyUrlInput").value = getProxyUrl();
+    renderPhotoSettingsRows();
+    $("settingsDrawer").classList.add("open");
+  };
+  $("closeSettingsBtn").onclick = () => $("settingsDrawer").classList.remove("open");
+  $("saveSettingsBtn").onclick = () => {
+    const k = $("apiKeyInput").value.trim();
+    if (k) localStorage.setItem("ngd_api_key", k);
+    localStorage.setItem("ngd_model_mode", $("modelSelect").value);
+    localStorage.setItem("ngd_proxy_url", $("proxyUrlInput").value.trim());
+    discoveredModels = [];
+    $("apiStatusNote").textContent = "সেটিংস সেভ হয়েছে।";
+  };
+
+  // Bubble & History
+  function showBubble(text, isError = false) {
+    const bubble = $("speechBubble");
+    bubble.classList.toggle("error", isError);
+    $("bubbleText").textContent = text;
+    $("bubbleTime").textContent = new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function renderHistory() {
+    const list = $("historyList");
+    list.innerHTML = chatHistory.length
+      ? chatHistory.map(m => `<div class="msg ${m.role}">${m.text.replace(/</g, "&lt;")}</div>`).join("")
+      : `<div style="text-align:center;color:#94a3b8;margin-top:20px;">এখনো কোনো কথোপকথন নেই।</div>`;
+    list.scrollTop = list.scrollHeight;
+  }
+
+  $("speechBubble").onclick = () => { renderHistory(); $("historyDrawer").classList.add("open"); };
+  $("closeDrawerBtn").onclick = () => $("historyDrawer").classList.remove("open");
+  $("clearChatBtn").onclick = () => {
+    chatHistory = [];
+    localStorage.setItem("ngd_chat_history", "[]");
+    renderHistory();
+    showBubble(getActive().greet, false);
+  };
+
+  // Gemini Engine
+  function buildContents(userText) {
+    const clean = [];
+    const recent = chatHistory.slice(-10);
+    for (const m of recent) {
+      const role = m.role === "model" ? "model" : "user";
+      if (!clean.length && role === "model") continue;
+      if (clean.length && clean[clean.length - 1].role === role) {
+        clean[clean.length - 1].parts[0].text += "\n" + m.text;
+      } else {
+        clean.push({ role, parts: [{ text: m.text }] });
+      }
+    }
+    if (clean.length && clean[clean.length - 1].role === "user") {
+      clean[clean.length - 1].parts[0].text += "\n" + userText;
+    } else {
+      clean.push({ role: "user", parts: [{ text: userText }] });
+    }
+    return clean;
+  }
+
+  async function discoverModels(apiKey) {
+    if (discoveredModels.length) return discoveredModels;
+    const endpoints = [
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+      "https://generativelanguage.googleapis.com/v1beta/models"
+    ];
+    for (let i = 0; i < endpoints.length; i++) {
+      try {
+        const headers = i === 1 ? { "x-goog-api-key": apiKey } : {};
+        const res = await fetch(endpoints[i], { headers });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const found = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => m.name.replace(/^models\//, ""));
+        if (found.length) {
+          const preferred = found.filter(n => /flash/i.test(n));
+          discoveredModels = [...new Set([...preferred, ...found])].slice(0, 5);
+          return discoveredModels;
+        }
+      } catch {}
+    }
+    return ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+  }
+
+  async function callGemini(userText) {
+    const apiKey = getApiKey();
+    if (!apiKey) return { ok: false, error: "API Key সেট করা নেই। Settings-এ গিয়ে API Key দিন।" };
+
+    const mode = getModelMode();
+    const models = mode === "auto" ? await discoverModels(apiKey) : [mode];
+    const a = getActive();
+
+    const payload = {
+      systemInstruction: {
+        parts: [{
+          text: `তুমি "${a.name}" (${a.en}), Next Gen Dev BD-এর একজন AI Personal Assistant। তোমার ব্যক্তিত্ব: ${a.persona} ব্যবহারকারী বাংলায় লিখলে স্বাভাবিক ও স্পষ্ট বাংলায় উত্তর দাও; ইংরেজিতে লিখলে ইংরেজিতে উত্তর দাও। সবসময় সঠিক, সত্য ও তথ্যভিত্তিক উত্তর দাও। কেউ যদি তোমাকে প্রশ্ন করে তোমাকে কে বানিয়েছে বা তৈরি করেছে, তাহলে অবশ্যই বলবে: "আমাকে মোহাম্মদ শাহাদাত হুসাইন আদনান তৈরি করেছে (Next Gen Dev BD টিম)।"`
+        }]
+      },
+      contents: buildContents(userText),
+      generationConfig: { temperature: 0.6, maxOutputTokens: 512 }
+    };
+
+    const proxyUrl = getProxyUrl();
+    if (proxyUrl) {
+      try {
+        const res = await fetch(proxyUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ apiKey, model: models[0], payload, message: userText })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const reply = data?.reply || data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (reply) return { ok: true, reply, model: "proxy" };
+        }
+      } catch (err) {
+        // fall through to direct Gemini calls
+      }
+    }
+
+    let lastErr = "অজানা ত্রুটি";
+    for (const model of models) {
+      for (const useHeader of [true, false]) {
+        const url = useHeader
+          ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+          : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const headers = { "Content-Type": "application/json" };
+        if (useHeader) headers["x-goog-api-key"] = apiKey;
+
+        try {
+          const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(payload) });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            lastErr = `HTTP ${res.status} (${model}): ${data?.error?.message || res.statusText}`;
+            continue;
+          }
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (reply) return { ok: true, reply, model };
+          lastErr = `খালি উত্তর (${model})`;
+        } catch (err) {
+          lastErr = `নেটওয়ার্ক/CORS ত্রুটি (${model}): ${err.message}`;
+        }
+      }
+    }
+    return { ok: false, error: lastErr };
+  }
+
+  async function handleSend(text) {
+    const clean = text.trim();
+    if (!clean) return;
+    $("msgInput").value = "";
+    showBubble("চিন্তা করছি...", false);
+    $("micLabel").textContent = "উত্তর তৈরি হচ্ছে...";
+
+    const isCreatorQ = /(কে\s*(বানিয়েছে|তৈরি\s*করেছে|বানাছে|তৈরি\s*করছে)|তোমার\s*(নির্মাতা|স্রষ্টা|তৈরিকারক)|who\s*(made|created|built)\s*(you|this)|creator|developer)/i.test(clean);
+    if (isCreatorQ) {
+      const creatorReply = "আমাকে মোহাম্মদ শাহাদাত হুসাইন আদনান তৈরি করেছে (Next Gen Dev BD টিম)।";
+      chatHistory.push({ role: "user", text: clean });
+      chatHistory.push({ role: "model", text: creatorReply });
+      localStorage.setItem("ngd_chat_history", JSON.stringify(chatHistory));
+      showBubble(creatorReply, false);
+      $("micLabel").textContent = "Next Gen Dev BD";
+      speak(creatorReply);
+      return;
+    }
+
+    const result = await callGemini(clean);
+    if (result.ok) {
+      chatHistory.push({ role: "user", text: clean });
+      chatHistory.push({ role: "model", text: result.reply });
+      localStorage.setItem("ngd_chat_history", JSON.stringify(chatHistory));
+      showBubble(result.reply, false);
+      $("micLabel").textContent = `সফল (${result.model})`;
+      speak(result.reply);
+    } else {
+      showBubble(`API এরর: ${result.error}`, true);
+      $("micLabel").textContent = "API কাজ করেনি";
+    }
+  }
+
+  $("chatForm").onsubmit = (e) => {
+    e.preventDefault();
+    handleSend($("msgInput").value);
+  };
+
+  $("testApiBtn").onclick = async () => {
+    discoveredModels = [];
+    $("apiStatusNote").textContent = "টেস্ট করা হচ্ছে...";
+    const r = await callGemini("শুধু বলো: API সঠিকভাবে কাজ করছে।");
+    if (r.ok) {
+      $("apiStatusNote").textContent = `✅ OK (${r.model}): ${r.reply}`;
+      showBubble(`✅ API OK (${r.model}): ${r.reply}`, false);
+    } else {
+      $("apiStatusNote").textContent = `❌ ${r.error}`;
+      showBubble(`❌ API ব্যর্থ: ${r.error}`, true);
+    }
+  };
+
+  // Voice
+  function setWaves(active) {
+    isTalking = active;
+    $("waveL").classList.toggle("active", active);
+    $("waveR").classList.toggle("active", active);
+    renderStage();
+  }
+
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const a = getActive();
+    const voices = window.speechSynthesis.getVoices();
+    const bnVoice = voices.find(v => /bn-BD|bn-IN|bn/i.test(v.lang));
+    if (bnVoice) utter.voice = bnVoice;
+    utter.lang = bnVoice ? bnVoice.lang : "bn-BD";
+    utter.pitch = a.pitch;
+    utter.rate = a.rate;
+    utter.onstart = () => setWaves(true);
+    utter.onend = () => { setWaves(false); $("micLabel").textContent = "ট্যাপ করে কথা বলুন"; };
+    utter.onerror = () => setWaves(false);
+    window.speechSynthesis.speak(utter);
+  }
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  if (SpeechRec) {
+    recognition = new SpeechRec();
+    recognition.lang = "bn-BD";
+    recognition.interimResults = false;
+    recognition.onstart = () => { $("micBtn").classList.add("listening"); $("micLabel").textContent = "শুনছি..."; setWaves(true); };
+    recognition.onresult = (e) => handleSend(e.results[0][0].transcript);
+    recognition.onerror = (e) => { $("micLabel").textContent = "মাইক এরর: " + e.error; setWaves(false); $("micBtn").classList.remove("listening"); };
+    recognition.onend = () => { $("micBtn").classList.remove("listening"); setWaves(false); };
+  }
+
+  $("micBtn").onclick = () => {
+    if (!recognition) { showBubble("এই ব্রাউজারে Voice Recognition সাপোর্ট নেই।", true); return; }
+    try { recognition.start(); } catch {}
+  };
+
+  if (location.protocol === "file:") {
+    showBubble("নোট: ফাইলটি সরাসরি (file://) খোলায় কিছু ব্রাউজারে API/মাইক ব্লক হতে পারে। লোকাল সার্ভার বা HTTPS-এ খুলুন।", false);
+  }
+  renderAll();
+</script>
+</body>
+</html>
